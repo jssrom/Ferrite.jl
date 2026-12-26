@@ -1,0 +1,38 @@
+name: Trial AMR 1D
+on:
+  push:
+    branches: ['trial/amr-1d']
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Julia ${{ matrix.julia-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        julia-version: ['1', 'lts']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: ${{ matrix.julia-version }}
+      - uses: julia-actions/julia-buildpkg@v1
+      - name: Forest tests
+        uses: julia-actions/julia-runtest@v1
+        with:
+          test_args: 'test_p4est_forest'
+  runic:
+    name: Runic
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: '1.12'
+      - uses: fredrikekre/runic-action@v1
+        with:
+          version: "1.11"
+          docstrings: true
+          extensions: 'jl,md'
